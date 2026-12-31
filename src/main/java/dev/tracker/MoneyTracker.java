@@ -1,6 +1,9 @@
 package dev.tracker;
 
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,6 +50,10 @@ public class MoneyTracker implements ClientModInitializer {
             literal("tracker")
                 .executes(c -> say(c.getSource(), "Spent " + Parser.format(spent) + ", made "
                         + Parser.format(made) + ", net " + Parser.format(made - spent)))
+                .then(literal("spent").then(argument("amount", StringArgumentType.word())
+                        .executes(c -> add(c.getSource(), StringArgumentType.getString(c, "amount"), true))))
+                .then(literal("made").then(argument("amount", StringArgumentType.word())
+                        .executes(c -> add(c.getSource(), StringArgumentType.getString(c, "amount"), false))))
                 .then(literal("reset").executes(c -> {
                     spent = made = 0;
                     save();
@@ -56,6 +63,18 @@ public class MoneyTracker implements ClientModInitializer {
                     visible = !visible;
                     return say(c.getSource(), visible ? "HUD on." : "HUD off.");
                 }))));
+    }
+
+    /** Adds an amount typed by hand, such as 500k or 2.5m. */
+    private int add(FabricClientCommandSource source, String typed, boolean isSpent) {
+        if (!typed.matches("\\d+(\\.\\d+)?[kmbtKMBT]?")) {
+            return say(source, "Type an amount like 500k or 2.5m.");
+        }
+        double value = Parser.amount(typed);
+        if (isSpent) spent += value;
+        else made += value;
+        save();
+        return say(source, "Added " + Parser.format(value) + (isSpent ? " to Spent." : " to Made."));
     }
 
     private static int say(FabricClientCommandSource source, String text) {
