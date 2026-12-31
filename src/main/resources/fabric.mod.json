@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "donutmoneytracker",
+  "version": "1.0.0",
+  "name": "Donut Money Tracker",
+  "description": "Tracks money spent vs made on DonutSMP.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.tracker.MoneyTracker"] },
+  "depends": { "fabricloader": ">=0.18.4", "minecraft": "1.21.11", "fabric-api": "*", "java": ">=21" }
+}
